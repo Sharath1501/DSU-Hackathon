@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        html, body, h1, h2, h3, h4, h5 {
+          font-family: "Raleway", sans-serif;
+        }
+      </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Doctor's Dashboard</h1>
+        </header>
+        <main>
+         
+            <!-- <div class="patient-grid"> -->
+                {% for i in range(20) %}
+                <div class="w3-panel w3-padding-16">
+                    <div class="w3-row-padding w3-white w3-border-green w3-margin-left w3-leftbar" style="margin:0 -16px">
+                      <div class="w3-third w3-padding-16">
+                        <h5>Patient {{ i + 1 }} </h5>
+                        <img src="/static/images/trees.svg" style="width:100%" alt="">
+                      </div>
+                      <div class="w3-twothird">
+                        <h5>Ward Number {{ i % 4 + 1 }}</h5>
+                        <p>Assisted by Nurse {{ i % 10 + 1 }}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                
+                {% endfor %}
+            <!-- </div> -->
+        </main>
+    </div>
+</body>
+</html>

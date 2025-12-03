@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Data Charts</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Live Health Data</h1>
+
+    <!-- HeartRate Chart -->
+    <h2>Heart Rate</h2>
+    <div width="400" height="200">
+    <canvas id="heartRateChart" width="400" height="200"></canvas>
+    </div>
+    <!-- SpO2 Chart -->
+    <h2>SpO2</h2>
+    <canvas id="spo2Chart" width="800" height="400"></canvas>
+
+    <!-- Systolic BP Chart -->
+    <h2>Systolic BP</h2>
+    <canvas id="systolicBpChart" width="800" height="400"></canvas>
+
+    <!-- Diastolic BP Chart -->
+    <h2>Diastolic BP</h2>
+    <canvas id="diastolicBpChart" width="800" height="400"></canvas>
+
+    <!-- Temperature Chart -->
+    <h2>Temperature</h2>
+    <canvas id="temperatureChart" width="800" height="400"></canvas>
+
+    <script>
+        const heartRateCtx = document.getElementById('heartRateChart').getContext('2d');
+        const spo2Ctx = document.getElementById('spo2Chart').getContext('2d');
+        const systolicBpCtx = document.getElementById('systolicBpChart').getContext('2d');
+        const diastolicBpCtx = document.getElementById('diastolicBpChart').getContext('2d');
+        const temperatureCtx = document.getElementById('temperatureChart').getContext('2d');
+
+        const createChartConfig = (label, color) => ({
+            type: 'line',
+            data: {
+                labels: [], // Timestamps
+                datasets: [{
+                    label: label,
+                    data: [],
+                    borderColor: color,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Time' } },
+                    y: { title: { display: true, text: 'Value' } }
+                }
+            }
+        });
+
+        const heartRateChart = new Chart(heartRateCtx, createChartConfig('Heart Rate', 'red'));
+        const spo2Chart = new Chart(spo2Ctx, createChartConfig('SpO2', 'blue'));
+        const systolicBpChart = new Chart(systolicBpCtx, createChartConfig('Systolic BP', 'green'));
+        const diastolicBpChart = new Chart(diastolicBpCtx, createChartConfig('Diastolic BP', 'purple'));
+        const temperatureChart = new Chart(temperatureCtx, createChartConfig('Temperature', 'orange'));
+
+        const socket = io();
+
+        socket.on('update_chart', (payload) => {
+            const timestamp = new Date().toLocaleTimeString();
+
+            heartRateChart.data.labels.push(timestamp);
+            heartRateChart.data.datasets[0].data.push(payload.HeartRate);
+
+            spo2Chart.data.labels.push(timestamp);
+            spo2Chart.data.datasets[0].data.push(payload.SpO2);
+
+            systolicBpChart.data.labels.push(timestamp);
+            systolicBpChart.data.datasets[0].data.push(payload.SystolicBP);
+
+            diastolicBpChart.data.labels.push(timestamp);
+            diastolicBpChart.data.datasets[0].data.push(payload.DiastolicBP);
+
+            temperatureChart.data.labels.push(timestamp);
+            temperatureChart.data.datasets[0].data.push(payload.TemperatureC);
+
+            // Keep only the last 20 data points
+            const maxDataPoints = 20;
+
+            [heartRateChart, spo2Chart, systolicBpChart, diastolicBpChart, temperatureChart].forEach(chart => {
+                if (chart.data.labels.length > maxDataPoints) {
+                    chart.data.labels.shift();
+                    chart.data.datasets.forEach(dataset => dataset.data.shift());
+                }
+                chart.update(); // Update chart
+            });
+        });
+    </script>
+</body>
+</html>
